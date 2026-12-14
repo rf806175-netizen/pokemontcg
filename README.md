@@ -49,6 +49,56 @@ Cada carta salva no MySQL contém:
 
 Para aplicar o editor em um banco antigo, faça backup e execute `database/migration-fichario.sql` uma única vez. O arquivo `database/schema.sql` já contém a estrutura atualizada para instalações novas.
 
+### Cor, páginas e virada de página
+
+Ao criar um fichário, o usuário escolhe a **cor da capa** entre 10 cores prontas ou uma cor personalizada; a cor fica em `fichario_cor` (formato `#rrggbb`). Nome, cor e visibilidade (público/privado) podem ser alterados depois na página do fichário.
+
+O fichário abre como um fichário de verdade: a capa colorida vira sozinha e as cartas ficam em páginas 3×3 (60 espaços = 7 páginas, 155 = 18, 200 = 23). As páginas viram com animação pelas setas, pelos botões Anterior/Próxima, pelas setas do teclado ou deslizando o dedo no celular. Há modo **Fichário** (duas páginas) e modo **Página** (uma por vez, usado automaticamente em telas pequenas).
+
+Quem já tinha o banco criado antes desta atualização precisa executar **uma vez** `database/migration-fichario-cor.sql`.
+
+### Comunidade e busca de usuários
+
+A barra de pesquisa no topo das páginas leva a `usuarios.php`, que busca usuários pelo nome de usuário ou nome e fichários públicos pelo nome. Sem termo de busca, a página mostra os fichários públicos mais recentes.
+
+- `usuario.php?u=nome` — perfil público com os fichários públicos do usuário.
+- `ver-fichario.php?id=N` — fichário em modo visitante (somente leitura, com detalhes de cada carta).
+
+Fichários privados não aparecem na busca nem no perfil e só podem ser abertos pelo dono.
+
+### Anúncios
+
+Em `anuncios.php` qualquer pessoa vê as cartas à venda, com busca por carta, coleção ou vendedor, filtro por condição e ordenação por preço. Usuários logados podem anunciar em `anunciar.php`: escolhem a carta (busca na TCGdex ou cartas dos próprios fichários), o preço, a condição (M, NM, SP, MP, HP ou D) e uma descrição. No editor do fichário, o botão **Anunciar esta carta** abre o formulário com a carta já escolhida.
+
+Em `anuncio.php?id=N` o dono pode editar, marcar como vendido (encerra o anúncio), reativar ou excluir. A aba **Meus anúncios** mostra também os encerrados, e o perfil público lista os anúncios ativos do usuário.
+
+Cada anúncio guarda a sua própria linha em `carta` (`fichario_id` nulo e `anuncio_id` preenchido), então ele continua existindo mesmo se a carta sair do fichário. Quem já tinha o banco criado precisa executar **uma vez** `database/migration-anuncio.sql`, que muda `anuncio_valor` para `DECIMAL(10,2)` (antes R$ 12,50 virava 13) e cria `anuncio_condicao`.
+
+### Perfil
+
+Em `editar-perfil.php` (link **Perfil**, com a sua foto, no topo do site) cada usuário coloca foto, nome, cidade, descrição (até 300 caracteres), um contato público (ex.: `@instagram`, e-mail ou link) e escolhe a cor do perfil. Uma prévia mostra o resultado enquanto você digita. O telefone continua privado.
+
+A foto é recortada em quadrado e reduzida para 400×400 no próprio navegador (o PHP do XAMPP vem sem a extensão GD). O servidor confere se é mesmo JPG, PNG ou WebP de até 3 MB e salva em `uploads/avatars/`. Essa pasta não executa scripts e não entra no Git, então as fotos ficam só no computador de cada um. A foto e o contato aparecem no perfil público, na busca da comunidade e nos anúncios.
+
+Quem já tinha o banco criado precisa executar **uma vez** `database/migration-perfil.sql`.
+
+### Mensagens (chat)
+
+Usuários logados conversam entre si em `conversas.php` (link **Mensagens** no topo, com o número de mensagens não lidas). Para começar, clique em **Enviar mensagem ao vendedor** num anúncio ou em **Enviar mensagem** no perfil de alguém. Uma conversa iniciada por um anúncio mostra o anúncio no topo e já sugere a primeira mensagem.
+
+- A conversa só é criada quando a primeira mensagem é enviada (nada de conversas vazias). Para o mesmo par de usuários existe uma conversa geral e uma por anúncio.
+- O `chat.js` envia sem recarregar a página e busca mensagens novas a cada 3 segundos (a cada 20 s se a aba estiver em segundo plano). Sem JavaScript, o formulário funciona com recarga normal.
+- Só os dois participantes leem ou escrevem na conversa. Mensagens têm até 1000 caracteres, e cada usuário pode enviar no máximo 20 por minuto.
+- Se o anúncio for excluído, a conversa continua e aparece como "Anúncio removido".
+
+Usa as tabelas `chat`, `chat_usuario` e `mensagem`. Quem já tinha o banco criado precisa executar **uma vez** `database/migration-chat.sql`, que liga a conversa ao anúncio (`chat.anuncio_id`) e guarda a última mensagem lida por cada participante (`chat_usuario.chat_usuario_lida_id`).
+
+O PHP do XAMPP vem com o fuso de Berlim; o `includes/auth.php` passa o PHP e a conexão com o MySQL para o horário de Brasília, então os horários das mensagens saem certos.
+
+### Login na página inicial
+
+`index.html` e `collection.html` são estáticas; o `sessao.js` consulta `api/sessao.php` e, se houver alguém logado, troca "Entrar / Criar conta" por "Sair / Meus fichários". Na busca e no perfil público são exibidos apenas o primeiro nome e o nome de usuário — e-mail e telefone nunca são mostrados.
+
 ## Recursos
 
 ### Página inicial
@@ -85,7 +135,23 @@ Para aplicar o editor em um banco antigo, faça backup e execute `database/migra
 - `login.php` — autenticação por e-mail e senha.
 - `perfil.php` — criação e listagem dos fichários do usuário.
 - `fichario.php` e `fichario-acao.php` — editor e ações dos fichários e cartas.
-- `fichario.js` e `fichario.css` — busca, modal e estilos do editor.
+- `fichario.js` e `fichario.css` — busca de cartas, modal e estilos do editor, perfil e comunidade.
+- `fichario-viewer.js` — fichário com capa, páginas 3×3 e animação de virar página.
+- `fichario-form.js` — seletor de cor e prévia da capa nos formulários.
+- `usuarios.php` — busca de usuários e fichários públicos.
+- `usuario.php` — perfil público de um usuário.
+- `ver-fichario.php` — visualização de um fichário público.
+- `includes/ficharios.php` — cores, consultas e componentes compartilhados dos fichários.
+- `includes/layout.php` — `<head>` e cabeçalho com a barra de pesquisa.
+- `anuncios.php`, `anuncio.php`, `anunciar.php` e `anuncio-acao.php` — lista, detalhe, formulário e ações dos anúncios.
+- `anuncios.css`, `anunciar.js` e `anuncio.js` — estilos e scripts dos anúncios.
+- `includes/anuncios.php` — condições, preço e consultas dos anúncios.
+- `api/sessao.php` e `sessao.js` — mostram o login nas páginas estáticas.
+- `editar-perfil.php`, `perfil-acao.php`, `editar-perfil.js` e `perfil.css` — edição do perfil e da foto.
+- `includes/perfil.php` — avatar, envio da foto e link do contato.
+- `conversas.php`, `chat-acao.php`, `api/chat.php`, `chat.js` e `chat.css` — chat: tela, envio, atualização e estilos.
+- `includes/chat.php` — consultas e regras do chat.
+- `uploads/avatars/` — fotos enviadas (ignoradas pelo Git).
 - `api/cartas.php` — endpoint interno para consultas à TCGdex.
 - `includes/auth.php` — conexão, sessão, login e CSRF.
 - `includes/tcgdex.php` — integração e normalização dos dados da TCGdex.
@@ -95,6 +161,10 @@ Para aplicar o editor em um banco antigo, faça backup e execute `database/migra
 - `config/database.local.example.php` — modelo de configuração local do banco.
 - `database/schema.sql` — criação do banco `pokemontcg` e das tabelas do projeto.
 - `database/migration-usuario.sql` — índice único opcional para o e-mail de login.
+- `database/migration-fichario-cor.sql` — adiciona a cor do fichário em bancos antigos.
+- `database/migration-anuncio.sql` — preço com centavos e condição nos anúncios em bancos antigos.
+- `database/migration-perfil.sql` — foto, descrição, cidade, contato e cor do perfil em bancos antigos.
+- `database/migration-chat.sql` — anúncio da conversa e mensagens lidas em bancos antigos.
 
 ## Dados
 

@@ -4,7 +4,6 @@
   const dialog = document.getElementById("cardDialog");
   if (!dialog) return;
 
-  const slots = document.querySelectorAll(".binder-slot");
   const saveForm = document.getElementById("saveCardForm");
   const deleteForm = document.getElementById("deleteCardForm");
   const saveSlot = document.getElementById("saveSlot");
@@ -14,6 +13,7 @@
   const dialogTitle = document.getElementById("dialogTitle");
   const currentCard = document.getElementById("currentCard");
   const removeButton = document.getElementById("removeCardButton");
+  const sellLink = document.getElementById("sellCardLink");
   const searchForm = document.getElementById("cardSearchForm");
   const searchInput = document.getElementById("cardSearchInput");
   const searchStatus = document.getElementById("cardSearchStatus");
@@ -30,7 +30,7 @@
   }
 
   function openDialog(button) {
-    activeSlot = Number(button.dataset.slot);
+    activeSlot = Number(button.dataset.binderSlot);
     const isFilled = button.dataset.card === "true";
 
     saveSlot.value = String(activeSlot);
@@ -39,6 +39,10 @@
     dialogSlot.textContent = `Espaço ${activeSlot + 1}`;
     dialogTitle.textContent = isFilled ? "Editar carta" : "Adicionar carta";
     removeButton.hidden = !isFilled;
+    if (sellLink) {
+      sellLink.hidden = !isFilled;
+      sellLink.href = isFilled ? `anunciar.php?carta=${encodeURIComponent(button.dataset.apiId)}` : "anunciar.php";
+    }
 
     if (isFilled) {
       const details = [button.dataset.title, button.dataset.apiId];
@@ -151,8 +155,13 @@
     }
   }
 
-  slots.forEach((button) => {
-    button.addEventListener("click", () => openDialog(button));
+  // As páginas do fichário são desenhadas pelo fichario-viewer.js e trocadas
+  // a cada virada de página, por isso o clique é tratado por delegação.
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-binder-slot]");
+    if (!button || button.closest(".page-turn")) return;
+    if (button.closest("[data-binder-viewer]")?.classList.contains("is-page-turning")) return;
+    openDialog(button);
   });
 
   searchForm.addEventListener("submit", (event) => {

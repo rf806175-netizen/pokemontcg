@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/tcgdex.php';
+require_once __DIR__ . '/includes/ficharios.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
@@ -57,13 +58,23 @@ try {
             throw new InvalidArgumentException('Selecione um tamanho válido para o fichário.');
         }
 
+        $cor = corEnviadaFichario($_POST);
+
+        if ($cor === null) {
+            throw new InvalidArgumentException('Escolha uma cor válida para o fichário.');
+        }
+
+        $publico = isset($_POST['fichario_publico']) ? 1 : 0;
+
         $statement = $pdo->prepare(
-            'INSERT INTO fichario (fichario_nome, fichario_espacos, fichario_publico, usuario_id)
-             VALUES (:nome, :espacos, 1, :usuario_id)'
+            'INSERT INTO fichario (fichario_nome, fichario_espacos, fichario_cor, fichario_publico, usuario_id)
+             VALUES (:nome, :espacos, :cor, :publico, :usuario_id)'
         );
         $statement->execute([
             ':nome' => $nome,
             ':espacos' => $espacos,
+            ':cor' => $cor,
+            ':publico' => $publico,
             ':usuario_id' => $usuarioId,
         ]);
 
@@ -84,7 +95,7 @@ try {
         throw new InvalidArgumentException('Fichário não encontrado ou sem permissão de acesso.');
     }
 
-    if ($action === 'rename') {
+    if ($action === 'update' || $action === 'rename') {
         $nome = trim((string) ($_POST['fichario_nome'] ?? ''));
 
         if ($nome === '') {
@@ -95,9 +106,30 @@ try {
             throw new InvalidArgumentException('O nome do fichário deve ter até 80 caracteres.');
         }
 
-        $statement = $pdo->prepare('UPDATE fichario SET fichario_nome = :nome WHERE fichario_id = :id AND usuario_id = :usuario_id');
-        $statement->execute([':nome' => $nome, ':id' => $ficharioId, ':usuario_id' => $usuarioId]);
-        defineMensagem('sucesso', 'Nome do fichário atualizado.');
+        // O formulário antigo ("rename") só enviava o nome: mantém cor e visibilidade.
+        $cor = $action === 'update' ? corEnviadaFichario($_POST) : corFichario($fichario);
+
+        if ($cor === null) {
+            throw new InvalidArgumentException('Escolha uma cor válida para o fichário.');
+        }
+
+        $publico = $action === 'update'
+            ? (isset($_POST['fichario_publico']) ? 1 : 0)
+            : (int) $fichario['fichario_publico'];
+
+        $statement = $pdo->prepare(
+            'UPDATE fichario
+             SET fichario_nome = :nome, fichario_cor = :cor, fichario_publico = :publico
+             WHERE fichario_id = :id AND usuario_id = :usuario_id'
+        );
+        $statement->execute([
+            ':nome' => $nome,
+            ':cor' => $cor,
+            ':publico' => $publico,
+            ':id' => $ficharioId,
+            ':usuario_id' => $usuarioId,
+        ]);
+        defineMensagem('sucesso', 'Fichário atualizado.');
         redirecionaFichario('fichario.php?id=' . $ficharioId);
     }
 
@@ -124,7 +156,7 @@ try {
         $statement = $pdo->prepare('DELETE FROM carta WHERE fichario_id = :fichario_id AND carta_slot = :slot');
         $statement->execute([':fichario_id' => $ficharioId, ':slot' => $slot]);
         defineMensagem('sucesso', 'Carta removida do fichário.');
-        redirecionaFichario('fichario.php?id=' . $ficharioId);
+        redirecionaFichario('fichario.php?id=' . $ficharioId . '#slot-' . $slot);
     }
 
     if ($action === 'save_card') {
@@ -165,7 +197,7 @@ try {
         ]);
 
         defineMensagem('sucesso', 'Carta salva no fichário.');
-        redirecionaFichario('fichario.php?id=' . $ficharioId);
+        redirecionaFichario('fichario.php?id=' . $ficharioId . '#slot-' . $slot);
     }
 
     throw new InvalidArgumentException('Ação inválida.');

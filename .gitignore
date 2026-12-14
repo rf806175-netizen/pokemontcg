@@ -9,3 +9,7 @@ Desktop.ini
 # Arquivos temporários
 *.log
 *.tmp
+
+# Fotos enviadas pelos usuários (ficam só no computador de cada um)
+uploads/avatars/*
+!uploads/avatars/.gitkeep

@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+// O XAMPP vem configurado com o fuso de Berlim; o site usa o horário de Brasília.
+date_default_timezone_set('America/Sao_Paulo');
+
 if (session_status() !== PHP_SESSION_ACTIVE) {
     session_start();
 }
@@ -27,6 +30,9 @@ function db(): PDO
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         PDO::ATTR_EMULATE_PREPARES => false,
     ]);
+
+    // Datas do MySQL no mesmo fuso do PHP (Brasília, sem horário de verão).
+    $pdo->exec("SET time_zone = '-03:00'");
 
     return $pdo;
 }

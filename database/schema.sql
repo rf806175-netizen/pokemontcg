@@ -12,6 +12,13 @@ CREATE TABLE IF NOT EXISTS usuario (
     usuario_sobrenome VARCHAR(90) NOT NULL,
     usuario_email VARCHAR(60) NOT NULL,
     usuario_telefone VARCHAR(14),
+    -- Perfil público: caminho da foto (uploads/avatars/...), descrição, cidade,
+    -- contato exibido para outros usuários e cor do topo do perfil.
+    usuario_foto VARCHAR(255),
+    usuario_bio VARCHAR(300),
+    usuario_cidade VARCHAR(80),
+    usuario_contato VARCHAR(100),
+    usuario_cor CHAR(7) NOT NULL DEFAULT '#9b5de5',
     usuario_criado TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     UNIQUE (usuario_username, usuario_email)
 );
@@ -20,6 +27,8 @@ CREATE TABLE IF NOT EXISTS fichario (
     fichario_id INT NOT NULL PRIMARY KEY AUTO_INCREMENT,
     fichario_nome VARCHAR(80) NOT NULL DEFAULT 'Meu fichário',
     fichario_espacos INT NOT NULL,
+    -- Cor da capa em hexadecimal (#rrggbb).
+    fichario_cor CHAR(7) NOT NULL DEFAULT '#ed5a2d',
     fichario_publico TINYINT NOT NULL DEFAULT 1,
     fichario_criado TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     usuario_id INT NOT NULL,
@@ -31,7 +40,9 @@ CREATE TABLE IF NOT EXISTS anuncio (
     anuncio_id INT NOT NULL PRIMARY KEY AUTO_INCREMENT,
     anuncio_titulo VARCHAR(60) NOT NULL,
     anuncio_descricao VARCHAR(400) NOT NULL,
-    anuncio_valor DECIMAL NOT NULL,
+    anuncio_valor DECIMAL(10,2) NOT NULL,
+    -- Condição da carta: M, NM, SP, MP, HP ou D.
+    anuncio_condicao VARCHAR(3) NOT NULL DEFAULT 'NM',
     anuncio_ativo TINYINT NOT NULL DEFAULT 1,
     anuncio_criado TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     usuario_id INT NOT NULL,
@@ -61,7 +72,10 @@ CREATE TABLE IF NOT EXISTS chat (
     chat_titulo VARCHAR(60) NOT NULL,
     chat_criado TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     chat_atualizado TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    chat_ultmensagem_id INT
+    chat_ultmensagem_id INT,
+    -- Anúncio sobre o qual é a conversa (opcional). Some se o anúncio for excluído.
+    anuncio_id INT,
+    CONSTRAINT fk_chat_anuncio FOREIGN KEY (anuncio_id) REFERENCES anuncio(anuncio_id) ON DELETE SET NULL
 );
 
 CREATE TABLE IF NOT EXISTS chat_usuario (
@@ -69,6 +83,9 @@ CREATE TABLE IF NOT EXISTS chat_usuario (
     chat_usuario_ingressou TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     chat_id INT NOT NULL,
     usuario_id INT NOT NULL,
+    -- Última mensagem que este participante já leu.
+    chat_usuario_lida_id INT,
+    UNIQUE KEY uq_chat_usuario (chat_id, usuario_id),
     FOREIGN KEY (chat_id) REFERENCES chat(chat_id),
     FOREIGN KEY (usuario_id) REFERENCES usuario(usuario_id)
 );
@@ -79,6 +96,7 @@ CREATE TABLE IF NOT EXISTS mensagem (
     mensagem_enviada TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     chat_id INT NOT NULL,
     usuario_id INT NOT NULL,
+    INDEX idx_mensagem_chat (chat_id, mensagem_id),
     FOREIGN KEY (chat_id) REFERENCES chat(chat_id),
     FOREIGN KEY (usuario_id) REFERENCES usuario(usuario_id)
 );

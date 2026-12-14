@@ -244,6 +244,23 @@ svg {
   gap: 8px;
 }
 
+.header-actions .button {
+  white-space: nowrap;
+}
+
+.header-badge {
+  display: inline-grid;
+  min-width: 18px;
+  height: 18px;
+  place-items: center;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 0.6rem;
+  font-weight: 800;
+}
+
 .button {
   display: inline-flex;
   align-items: center;
