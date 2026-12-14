@@ -2,6 +2,8 @@
 
 Site demonstrativo de um fichário digital 3×3 para cartas de TCG, inspirado no visual e nas funções do Colecionadex.
 
+> 📘 **Primeira vez?** Siga o [TUTORIAL.md](TUTORIAL.md): passo a passo para instalar o XAMPP e o MySQL Workbench, baixar o projeto, criar o banco e usar o site (fichários, anúncios, perfil e chat).
+
 ## Como abrir
 
 Abra `index.html` no navegador para acessar a página inicial. A home e o fichário são estáticos e não exigem instalação, Node.js ou servidor; apenas o cadastro exige PHP e MySQL.
@@ -30,7 +32,7 @@ O arquivo `config/database.local.php` está ignorado pelo Git para evitar public
 
 ## Login
 
-A página `login.php` autentica por e-mail e senha no banco `pokemontcg`, tabela `usuario`. A senha é comparada usando SHA-256 em formato binário, compatível com a coluna `usuario_senha BINARY(32)` do trabalho escolar. Após o acesso, o usuário é redirecionado para `collection.html`.
+A página `login.php` autentica por e-mail e senha no banco `pokemontcg`, tabela `usuario`. A senha é comparada usando SHA-256 em formato binário, compatível com a coluna `usuario_senha BINARY(32)` do trabalho escolar. Após o acesso, o usuário é redirecionado para `perfil.php` (Meus fichários).
 
 Para um projeto em produção, prefira `password_hash`/`password_verify` com uma coluna `VARCHAR(255)` em vez de SHA-256 simples.
 
