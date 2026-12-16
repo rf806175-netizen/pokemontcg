@@ -11,9 +11,7 @@ CREATE TABLE IF NOT EXISTS usuario (
     usuario_sobrenome VARCHAR(90) NOT NULL,
     usuario_email VARCHAR(60) NOT NULL,
     usuario_telefone VARCHAR(14),
-    -- Perfil público: caminho da foto (uploads/avatars/...), descrição, cidade,
-    -- contato exibido para outros usuários e cor do topo do perfil.
-    usuario_foto VARCHAR(255),
+  usuario_foto VARCHAR(255),
     usuario_bio VARCHAR(300),
     usuario_cidade VARCHAR(80),
     usuario_contato VARCHAR(100),
@@ -26,8 +24,7 @@ CREATE TABLE IF NOT EXISTS fichario (
     fichario_id INT NOT NULL PRIMARY KEY AUTO_INCREMENT,
     fichario_nome VARCHAR(80) NOT NULL DEFAULT 'Meu fichário',
     fichario_espacos INT NOT NULL,
-    -- Cor da capa em hexadecimal (#rrggbb).
-    fichario_cor CHAR(7) NOT NULL DEFAULT '#ed5a2d',
+   fichario_cor CHAR(7) NOT NULL DEFAULT '#ed5a2d',
     fichario_publico TINYINT NOT NULL DEFAULT 1,
     fichario_criado TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     usuario_id INT NOT NULL,
@@ -50,7 +47,6 @@ CREATE TABLE IF NOT EXISTS anuncio (
 
 CREATE TABLE IF NOT EXISTS carta (
     carta_id INT NOT NULL PRIMARY KEY AUTO_INCREMENT,
-    -- carta_nome armazena o ID do objeto carta retornado pela TCGdex.
     carta_nome VARCHAR(100) NOT NULL,
     carta_slot INT NOT NULL DEFAULT 0,
     carta_titulo VARCHAR(160) NOT NULL,
@@ -72,7 +68,6 @@ CREATE TABLE IF NOT EXISTS chat (
     chat_criado TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     chat_atualizado TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     chat_ultmensagem_id INT,
-    -- Anúncio sobre o qual é a conversa (opcional). Some se o anúncio for excluído.
     anuncio_id INT,
     CONSTRAINT fk_chat_anuncio FOREIGN KEY (anuncio_id) REFERENCES anuncio(anuncio_id) ON DELETE SET NULL
 );
