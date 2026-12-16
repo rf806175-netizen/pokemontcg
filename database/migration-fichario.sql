@@ -1,5 +1,4 @@
--- Migração para bancos criados antes do editor de fichários.
--- Faça backup antes de executar. Execute uma única vez.
+
 
 USE pokemontcg;
 
@@ -16,7 +15,7 @@ ALTER TABLE carta
     ADD COLUMN carta_numero VARCHAR(30) AFTER carta_colecao,
     ADD COLUMN carta_dados JSON AFTER carta_numero;
 
--- Evita conflitos ao criar o índice único em tabelas que já tinham cartas.
+
 UPDATE carta SET carta_slot = carta_id;
 
 ALTER TABLE carta

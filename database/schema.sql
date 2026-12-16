@@ -1,5 +1,4 @@
--- Estrutura do projeto Pokémon TCG para MySQL 8.0.
--- Execute este arquivo no MySQL Workbench.
+
 
 CREATE DATABASE IF NOT EXISTS pokemontcg;
 USE pokemontcg;
@@ -83,8 +82,7 @@ CREATE TABLE IF NOT EXISTS chat_usuario (
     chat_usuario_ingressou TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     chat_id INT NOT NULL,
     usuario_id INT NOT NULL,
-    -- Última mensagem que este participante já leu.
-    chat_usuario_lida_id INT,
+   chat_usuario_lida_id INT,
     UNIQUE KEY uq_chat_usuario (chat_id, usuario_id),
     FOREIGN KEY (chat_id) REFERENCES chat(chat_id),
     FOREIGN KEY (usuario_id) REFERENCES usuario(usuario_id)
@@ -101,7 +99,7 @@ CREATE TABLE IF NOT EXISTS mensagem (
     FOREIGN KEY (usuario_id) REFERENCES usuario(usuario_id)
 );
 
--- Execute esta alteração apenas uma vez, se a constraint ainda não existir.
+
 ALTER TABLE chat
     ADD CONSTRAINT fk_chat_ultmensagem
     FOREIGN KEY (chat_ultmensagem_id) REFERENCES mensagem(mensagem_id);

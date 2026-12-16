@@ -1,6 +1,4 @@
--- Migração: adiciona a cor da capa do fichário.
--- Para bancos criados antes desta atualização. Execute uma única vez.
--- Instalações novas não precisam: o schema.sql já contém a coluna.
+
 
 USE pokemontcg;
 

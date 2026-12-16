@@ -1,6 +1,3 @@
--- Migração: campos do perfil do usuário (foto, descrição, cidade, contato e cor).
--- Para bancos criados antes desta atualização. Execute uma única vez.
--- Instalações novas não precisam: o schema.sql já contém estas colunas.
 
 USE pokemontcg;
 
